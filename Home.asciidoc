@@ -12,4 +12,5 @@ The minimum set of needed passphrases are build-up in these use cases:
 * Passphrase 5: Your encrypted offline-backup passphrase
 
 How to create like-a-truecrypt encrypted disk? https://github.com/rixxxxx/Nitrokey-and-Yubikey-for-dmcrypt-and-qubesOS/wiki/Alternative-encryption-with-dmcrypt
+
 How to use Nitrokey via QubesOS program qubes-gpg-client? https://github.com/rixxxxx/Nitrokey-and-Yubikey-for-dmcrypt-and-qubesOS/wiki/Nitrokey-loves-QubesOS
