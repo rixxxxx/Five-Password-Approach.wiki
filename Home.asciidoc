@@ -1,0 +1,15 @@
+# Welcome to the Five-Password-Approach wiki!
+
+WHAT (aka The goal):: Reduce all necessary passphrases up to five without using software-based password databases. Your passphrase database is your liquid-cooled brain.
+SO WHAT (aka The outcome):: Reduce attack vector and have one hardware key for all digital purposes.
+
+The minimum set of needed passphrases are build-up in these use cases:
+
+* Passphrase 1: Your encrypted backup disk passphrase
+* Passphrase 2: Your GPG certificate (master key) passphrase
+* Passphrase 3: Your hardware key passphrase for key administration
+* Passphrase 4: Your hardware key passphrase for digital usage
+* Passphrase 5: Your encrypted offline-backup passphrase
+
+How to create like-a-truecrypt encrypted disk? https://github.com/rixxxxx/Nitrokey-and-Yubikey-for-dmcrypt-and-qubesOS/wiki/Alternative-encryption-with-dmcrypt
+How to use Nitrokey via QubesOS program qubes-gpg-client? https://github.com/rixxxxx/Nitrokey-and-Yubikey-for-dmcrypt-and-qubesOS/wiki/Nitrokey-loves-QubesOS
