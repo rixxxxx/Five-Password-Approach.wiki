@@ -26,3 +26,19 @@ $anyvm     $anyvm  ask,default_target=GPG
 . `user@dom0$ qvm-create --class AppVM --label=yellow --template=debian-10-mini-gpg --prop=netvm= GPG`
 .. `user@gpg$ gpg2 --import <Pub-Key from GPG-Smartcard>`
 .. `user@gpg$ echo -e "\nexport QUBES_GPG_AUTOACCEPT=10" >> ~/.profile`
+. `qm-create --class AppVM --label=yellow --template=debian-10-mini-backup --prop=netvm= Backup`
+.. Run `user@backup$ echo -e "\nexport QUBES_GPG_DOMAIN=GPG" >> ~/.bashrc && source ~/.bashrc && echo $QUBES_GPG_DOMAIN` and the output should be `GPG`
+.. `user@backup$ echo -e "\nGPG_TTY=$(tty)\nexport GPG_TTY" >> ~/.bashrc`
+.. `user@backup$ sudo vim.tiny /rw/config/gpg-split-domain`
++
+----
+GPG
+----
+
+== Config dom0
+. Edit first line in /etc/qubes-rpc/policy/qubes.Gpg
++
+----
+Backup    GPG   allow
+...
+----
