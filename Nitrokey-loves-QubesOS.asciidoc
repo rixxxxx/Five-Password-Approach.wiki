@@ -10,11 +10,11 @@ Karlo Bartha <karlo.b@web.de>
 
 . `user@dom0$ qvm-clone debian-10-minimal debian-10-mini-gpg`
 . `user@dom0$ qvm-clone debian-10-minimal debian-10-mini-backup`
-. `user@dom0$ qvm-run -u root debian-10-minimal debian-10-mini-gpg xterm`
-.. `user@debian-10-mini-gpg$ apt install qubes-core-agent-dom0-update qubes-gpg-split qubes-usb-proxy qubes-core-agent-passwordless-root`
-. `user@dom0$ qvm-run -u root debian-10-minimal debian-10-mini-backup xterm`
-.. `user@debian-10-mini-gpg$ apt install qubes-core-agent-dom0-update qubes-gpg-split qubes-usb-proxy qubes-core-agent-passwordless-root cryptsetup borgbackup`
-. `user@dom0$ sudo vim /etc/qubes-rpc/policy/qubes.Gpg` and add following lines:
+. `user@dom0$ qvm-run -u root debian-10-mini-gpg xterm`
+.. `root@debian-10-mini-gpg$ apt update && apt install qubes-core-agent-dom0-update qubes-gpg-split qubes-usb-proxy qubes-core-agent-passwordless-root`
+. `user@dom0$ qvm-run -u root debian-10-mini-backup xterm`
+.. `root@debian-10-mini-backup$ apt update && apt install qubes-core-agent-dom0-update qubes-gpg-split qubes-usb-proxy qubes-core-agent-passwordless-root cryptsetup borgbackup`
+. Open file `user@dom0$ sudo vim /etc/qubes-rpc/policy/qubes.Gpg` and replace current content with following lines:
 +
 ----
 Backup     GPG     allow
@@ -24,7 +24,7 @@ $anyvm     $anyvm  ask,default_target=GPG
 == Create and Setup AppVM
 
 . `user@dom0$ qvm-create --class AppVM --label=yellow --template=debian-10-mini-gpg --prop=netvm= GPG`
-.. `user@gpg$ gpg2 --import <Pub-Key from GPG-Smartcard>`
+.. `user@gpg$ gpg2 --import <Pub-Key from GPG-HardwareKey aka Nitrokey>`
 .. `user@gpg$ echo -e "\nexport QUBES_GPG_AUTOACCEPT=10" >> ~/.profile`
 . `user@dom0$ qvm-create --class AppVM --label=yellow --template=debian-10-mini-backup --prop=netvm= Backup`
 .. Run `user@backup$ echo -e "\nexport QUBES_GPG_DOMAIN=GPG" >> ~/.bashrc && source ~/.bashrc && echo $QUBES_GPG_DOMAIN` and the output should be `GPG`
