@@ -36,7 +36,7 @@ GPG
 ----
 
 == Config dom0
-. Edit first line in /etc/qubes-rpc/policy/qubes.Gpg
+. Add to first line in /etc/qubes-rpc/policy/qubes.Gpg
 +
 ----
 Backup    GPG   allow
