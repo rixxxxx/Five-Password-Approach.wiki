@@ -1,6 +1,6 @@
 = Nitrokey loves QubesOS
 Karlo Bartha <karlo.b@web.de>
-0.1, July 06, 2020, Asciidoctor 1.5 article template
+0.1, July 08, 2020, Asciidoctor 1.5 article template
 :toc:
 :icons: font
 :quick-uri: https://asciidoctor.org/docs/asciidoc-syntax-quick-reference/
