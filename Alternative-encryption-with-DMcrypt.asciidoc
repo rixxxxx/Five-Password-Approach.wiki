@@ -1,0 +1,14 @@
+
+
+= Alternative encryption with DMcrypt
+Karlo Bartha <karlo.b@web.de>
+0.1, July 08, 2020, Asciidoctor 1.5 article template
+:toc:
+:icons: font
+:quick-uri: https://asciidoctor.org/docs/asciidoc-syntax-quick-reference/
+:quick-uri: https://asciidoctor.org/docs/asciidoc-article/
+
+
+
+== Idea
+Hide the header area of an encrypted disk and use only key file for decrypting disk. The idea was born during playing with https://www.veracrypt.fr/code/VeraCrypt/[VeraCrypt] and hidden container, mind-gaming the possibility of attack vectors of clear meta data information of DMcrypt header and reading https://gitlab.com/cryptsetup/cryptsetup/-/wikis/DMCrypt[DMCrypt Documentation], https://wiki.archlinux.org/index.php/Dm-crypt/Device_encryption[ArchLinux Wiki] and check the default size of the header area (16 MiB, with offset=0).
