@@ -42,3 +42,9 @@ GPG
 Backup    GPG   allow
 ...
 ----
+
+== Create Master Key and Subkeys for Nitrokey
+
+. https://github.com/drduh/YubiKey-Guide[Guide for rollout securely Yubikey secret]
+.. Start Tails
+.. Create a encrypted USB stick (Encrypted Offline Backup Stick)
