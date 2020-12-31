@@ -12,3 +12,13 @@ Karlo Bartha <karlo.b@web.de>
 
 == Idea
 Hide the header area of an encrypted disk and use only key file for decrypting disk. The idea was born during playing with https://www.veracrypt.fr/code/VeraCrypt/[VeraCrypt] and hidden container, mind-gaming the possibility of attack vectors of clear meta data information of DMcrypt header and reading https://gitlab.com/cryptsetup/cryptsetup/-/wikis/DMCrypt[DMCrypt Documentation], https://wiki.archlinux.org/index.php/Dm-crypt/Device_encryption[ArchLinux Wiki] and check the default size of the header area (16 MiB, with offset=0).
+
+Install needed packages
+[source,console]
+$ sudo apt install cryptsetup parted
+
+Create two partitions. One for your key material and one for your encrypted data.
+`[YOUR DEVICE]` can be checked by `lsblk` (see column type "disk").
+[source,console]
+$ lsblk
+$ sudo parted /dev/[YOUR DEVICE]
