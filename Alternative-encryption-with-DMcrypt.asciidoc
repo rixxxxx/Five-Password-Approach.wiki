@@ -22,3 +22,5 @@ Create two partitions. One for your key material and one for your encrypted data
 [source,console]
 $ lsblk
 $ sudo parted /dev/[YOUR DEVICE]
+2048 -> 67583 (32 MiB)
+67583 -> max. sectors minus 1 MiB
