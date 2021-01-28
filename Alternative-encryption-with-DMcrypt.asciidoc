@@ -25,6 +25,7 @@ $ sudo parted /dev/[YOUR DEVICE]
 2048 -> 67583 (32 MiB)
 67583 -> max. sectors minus 1 MiB
 
+[source,console]
 $ sudo cryptsetup -v --cipher=aes-xts-plain64 \
 $ --key-size=512 --hash sha512 --verify-passphrase \
 $ --type luks2 --use-urandom luksFormat --type luks2 \
