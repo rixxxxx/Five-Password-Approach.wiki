@@ -17,7 +17,7 @@ Install needed packages
 [source,console]
 $ sudo apt install cryptsetup parted
 
-Create two partitions. One for your key material and one for your encrypted data.
+Create two partitions. First partion for your key material and second partion for your encrypted data.
 `[YOUR DEVICE]` can be checked by `lsblk` (see column type "disk").
 [source,console]
 $ lsblk
