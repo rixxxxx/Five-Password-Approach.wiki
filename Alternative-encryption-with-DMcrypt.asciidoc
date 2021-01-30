@@ -21,7 +21,32 @@ Create two partitions. First partion for your key material and second partion fo
 `[YOUR DEVICE]` can be checked by `lsblk` (see column type "disk").
 [source,console]
 $ lsblk
-$ sudo parted /dev/[YOUR DEVICE]
+
+If your device already have a partition table, you will see with the command `print` following line with "Partition Table".
+[source,console]
+$ sudo parted /dev/[YOUR DEVICE] print
+Model: Xen Virtual Block Device (xvd)
+Disk /dev/xvdi: 8002GB
+Sector size (logical/physical): 512B/4096B
+Partition Table: gpt
+
+Create a partition table
+
+[source,console]
+$ sudo parted /dev/[YOUR DEVICE] mktable gpt 
+
+Create unencrypted partition with ext2 (no journaling feature) and start position 1 MiB (alignment)
+ 
+[source,console]
+$ sudo parted -a optimal /dev/[YOUR DEVICE] mkpart unencrypted_partition ext2 1MiB 33MiB 
+
+Create partition for encryption without format
+[source,console]
+$ MAXSIZE=`fdisk -l /dev/[YOUR DEVICE] | grep "Disk /dev/[YOUR DEVICE]" | cut -d' ' -f5` && echo $MAXSIZE
+
+
+(thx, Eugen Mayer https://serverfault.com/a/870595)
+
 2048 -> 67583 (32 MiB)
 67583 -> max. sectors minus 1 MiB
 
