@@ -77,6 +77,7 @@ $ sudo umount /mnt
 $ sudo umount /root/myramfs
 
 Open encrypted partition and format it in ext2
+[source,console]
 $ sudo mount /dev/${YOUR_DEVICE}1 /mnt
 $ DEVICE-HEADER wiederherstelle: HEADER-file entschlüsseln, nach xvdi2-Header speichern
 $ sudo gpg2 --expert --decrypt /mnt/mykeyfile.gpg2 2>/dev/null | sudo cryptsetup --cipher=aes-xts-plain64 --offset=0 --key-file=- --key-size=512 open --type=plain /dev/${YOUR_DEVICE}2 ENCRYPT_PARTITION
