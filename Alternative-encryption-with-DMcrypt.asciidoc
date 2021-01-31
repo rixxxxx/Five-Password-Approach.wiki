@@ -49,13 +49,53 @@ DEVICE_MAXSIZE=`expr ${DEVICE_MAXSIZE} - 1` && \
 echo $DEVICE_MAXSIZE
 $ sudo parted -a optimal /dev/${YOUR_DEVICE} mkpart encrypted_partition udf 34MiB ${DEVICE_MAXSIZE}Byte
 
+Type `yes`
+
 (thx, Eugen Mayer https://serverfault.com/a/870595)
+
+Create a encrypted partition
+[source,console]
+$ sudo cryptsetup -v --cipher=aes-xts-plain64 \
+--key-size=512 --hash sha512 --verify-passphrase \
+--use-urandom luksFormat --type luks2 /dev/${YOUR_DEVICE}2
+
+Open encrypted partition and format it in ext2
+$ sudo cryptsetup open /dev/xvdi2 ENCRYPT_PARTITION && \
+sudo mkfs -t ext2 /dev/mapper/ENCRYPT_PARTITION
+
+[source,console]
+$ cryptsetup –verify-passphrase –cipher serpent-cbc-essiv:sha256 –key-size 256 luksFormat /dev/sda3 rootkey
+
+To create a mapping for a partition with cryptsetup using gpg protected keyfile:
+
+[source,console]
+$ gpg –quiet –decrypt rootkey.gpg | cryptsetup –verify-passphrase –cipher serpent-cbc-essiv:sha256 –key-size 256 luksFormat /dev/sda3
+
+(Source: https://resources.infosecinstitute.com/topic/luks-formatting-the-partition/)
+
 
 2048 -> 67583 (32 MiB)
 67583 -> max. sectors minus 1 MiB
 
+=== Disable Write Caching
+
+Note that when the encryption is in use, we need to turn off write caching for our disk. We need to do this because write caching stores I/O data on its own volatile memory before writing it to the disk. So in the event of a power failure, data loss and filesystem corruption might occur. If we’re applying the encryption on laptop, we need to make sure to shutdown/suspend the system when it’s low on battery.
+(Source: https://resources.infosecinstitute.com/topic/luks-formatting-the-partition/)
+
+To disable write caching, you need to edit hdparm.conf using your favorite editor (e.g. gedit, vi).
 [source,console]
-$ sudo cryptsetup -v --cipher=aes-xts-plain64 \
---key-size=512 --hash sha512 --verify-passphrase \
---type luks2 --use-urandom luksFormat --type luks2 \
-/dev/${YOUR_DEVICE}2
+$ sudo gedit /etc/hdparm.conf
+# Uncomment the line “#write_cache = off” (without quotes) by removing the at its beginning. So it looks like:
+# -W Disable/enable the IDE drive’s write-caching feature
+write_cache = off
+
+(Source: https://www.f1-consult.com/linux/linux-disk-write-caching/)
+
+...or...
+
+When mounting your hard drives use -o sync which will turn off write buffering for the drive.
+You can also set it up in your fstab:
+[source,console]
+/dev/xvdi2    /    ext2        sync    0   0
+
+(Source: https://superuser.com/a/160186)
