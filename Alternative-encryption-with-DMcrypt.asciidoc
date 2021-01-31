@@ -81,10 +81,11 @@ $ sudo mount /dev/${YOUR_DEVICE}1 /mnt
 $ DEVICE-HEADER wiederherstelle: HEADER-file entschlüsseln, nach xvdi2-Header speichern
 $ sudo gpg2 --expert --decrypt /mnt/mykeyfile.gpg2 2>/dev/null | sudo cryptsetup --cipher=aes-xts-plain64 --offset=0 --key-file=- --key-size=512 open --type=plain /dev/${YOUR_DEVICE}2 ENCRYPT_PARTITION
 $ sudo mkfs -t ext2 /dev/mapper/ENCRYPT_PARTITION
+$ sudo cryptsetup close ENCRYPT_PARTITION
 $ sudo umount /mnt
 
-(Source: https://resources.infosecinstitute.com/topic/luks-formatting-the-partition/ and
-         https://wiki.archlinux.org/index.php/dm-crypt/Device_encryption)
+(thx to source authors: https://resources.infosecinstitute.com/topic/luks-formatting-the-partition/ and
+                        https://wiki.archlinux.org/index.php/dm-crypt/Device_encryption)
 
 Device-Header data size
 dd bs=512 count=32768
