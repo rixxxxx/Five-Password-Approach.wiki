@@ -53,29 +53,41 @@ Type `yes`
 
 (thx, Eugen Mayer https://serverfault.com/a/870595)
 
-Create a encrypted partition
+Create a encrypted partition with passphrase
 [source,console]
 $ sudo cryptsetup -v --cipher=aes-xts-plain64 \
 --key-size=512 --hash sha512 --verify-passphrase \
 --use-urandom luksFormat --type luks2 /dev/${YOUR_DEVICE}2
 
+Create a encrypted partition with keyfile in RAMfs (no digit prints on device)
+[source,console]
+$ sudo mkdir /root/myramfs
+$ sudo mount ramfs /root/myramfs/ -t ramfs
+$ sudo dd bs=512 count=4 if=/dev/random of=/root/myramfs/mykeyfile
+$ gpg2 --expert --encrypt --armor -r <PUB-KEY FINGERPRINT> -r <ANOTHER PUB-KEY FINGERPRINT> -o /root/myramfs/mykeyfile.gpg2 /root/myramfs/mykeyfile
+$ sudo cryptsetup -v --type luks2 --cipher=aes-xts-plain64 \
+--key-size=512 --hash sha512 --iter-time 5000 --pbkdf argon2i \
+--sector-size 512 --use-urandom --verify-passphrase --type luks2 \
+luksFormat /dev/${YOUR_DEVICE}2 /root/myramfs/mykeyfile
+$ DEVICE-HEADER sichern, verschlüsselt am xvdi1 ablegen und danach zerstören
+$ sudo rm /root/myramfs/mykeyfile
+$ sudo mount /dev/${YOUR_DEVICE}1 /mnt
+$ sudo cp /root/myramfs/mykeyfile.gpg2 /mnt
+$ sudo umount /mnt
+$ sudo umount /root/myramfs
+
 Open encrypted partition and format it in ext2
-$ sudo cryptsetup open /dev/xvdi2 ENCRYPT_PARTITION && \
-sudo mkfs -t ext2 /dev/mapper/ENCRYPT_PARTITION
+$ sudo mount /dev/${YOUR_DEVICE}1 /mnt
+$ DEVICE-HEADER wiederherstelle: HEADER-file entschlüsseln, nach xvdi2-Header speichern
+$ sudo gpg2 --expert --decrypt /mnt/mykeyfile.gpg2 2>/dev/null | sudo cryptsetup --cipher=aes-xts-plain64 --offset=0 --key-file=- --key-size=512 open --type=plain /dev/${YOUR_DEVICE}2 ENCRYPT_PARTITION
+$ sudo mkfs -t ext2 /dev/mapper/ENCRYPT_PARTITION
+$ sudo umount /mnt
 
-[source,console]
-$ cryptsetup –verify-passphrase –cipher serpent-cbc-essiv:sha256 –key-size 256 luksFormat /dev/sda3 rootkey
+(Source: https://resources.infosecinstitute.com/topic/luks-formatting-the-partition/ and
+         https://wiki.archlinux.org/index.php/dm-crypt/Device_encryption)
 
-To create a mapping for a partition with cryptsetup using gpg protected keyfile:
-
-[source,console]
-$ gpg –quiet –decrypt rootkey.gpg | cryptsetup –verify-passphrase –cipher serpent-cbc-essiv:sha256 –key-size 256 luksFormat /dev/sda3
-
-(Source: https://resources.infosecinstitute.com/topic/luks-formatting-the-partition/)
-
-
-2048 -> 67583 (32 MiB)
-67583 -> max. sectors minus 1 MiB
+Device-Header data size
+dd bs=512 count=32768
 
 === Disable Write Caching
 
