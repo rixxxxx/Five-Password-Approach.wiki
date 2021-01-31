@@ -44,15 +44,9 @@ $ sudo parted -a optimal /dev/${YOUR_DEVICE} mkpart unencrypted_partition ext2 1
 Create partition for encryption without format
 [source,console]
 $ DEVICE_MAXSIZE=`sudo fdisk -l /dev/${YOUR_DEVICE} | grep "Disk /dev/${YOUR_DEVICE}" | cut -d' ' -f5` && \
- echo $DEVICE_MAXSIZE && PARTITION_SIZE=`sudo fdisk -l /dev/${YOUR_DEVICE} | grep "/dev/${YOUR_DEVICE}1" | cut -d' ' -f4` && \
- PARTITION_MAXSIZE=`expr ${DEVICE_MAXSIZE} - ${PARTITION_SIZE}` && \
- echo $PARTITION_MAXSIZE
-$ sudo parted -a optimal /dev/${YOUR_DEVICE} mkpart encrypted_partition udf 34MiB ${PARTITION_MAXSIZE}
-
-$ DEVICE_MAXSIZE=`sudo fdisk -l /dev/${YOUR_DEVICE} | grep "Disk /dev/${YOUR_DEVICE}" | cut -d' ' -f5` && \
- echo $DEVICE_MAXSIZE && \
- DEVICE_MAXSIZE=`expr ${DEVICE_MAXSIZE} - 1` && \
- echo $DEVICE_MAXSIZE
+echo $DEVICE_MAXSIZE && \
+DEVICE_MAXSIZE=`expr ${DEVICE_MAXSIZE} - 1` && \
+echo $DEVICE_MAXSIZE
 $ sudo parted -a optimal /dev/${YOUR_DEVICE} mkpart encrypted_partition udf 34MiB ${DEVICE_MAXSIZE}Byte
 
 (thx, Eugen Mayer https://serverfault.com/a/870595)
@@ -62,6 +56,6 @@ $ sudo parted -a optimal /dev/${YOUR_DEVICE} mkpart encrypted_partition udf 34Mi
 
 [source,console]
 $ sudo cryptsetup -v --cipher=aes-xts-plain64 \
-$ --key-size=512 --hash sha512 --verify-passphrase \
-$ --type luks2 --use-urandom luksFormat --type luks2 \
-$ /dev/${YOUR_DEVICE}
+--key-size=512 --hash sha512 --verify-passphrase \
+--type luks2 --use-urandom luksFormat --type luks2 \
+/dev/${YOUR_DEVICE}2
