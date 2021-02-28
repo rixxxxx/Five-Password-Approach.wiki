@@ -2,7 +2,7 @@
 
 = Alternative encryption with DMcrypt
 Karlo Bartha <karlo.b@web.de>
-0.1, 2021-01-31, Asciidoctor 1.5 article template
+0.1, 2021-02-28, Asciidoctor 1.5 article template
 :toc:
 :icons: font
 :quick-uri: https://asciidoctor.org/docs/asciidoc-syntax-quick-reference/
@@ -23,7 +23,7 @@ You can add your device name in a local variable and look in `lsblk` (see column
 $ lsblk
 $ YOUR_DEVICE="DISKNAME"
 
-If your device already have a partition table, you will see with the command `print` following line with "Partition Table".
+If your device already have a partition table, you will see with the command `print` following line with "Partition Table: xyz".
 [source,console]
 $ sudo parted /dev/${YOUR_DEVICE} print
 Model: Xen Virtual Block Device (xvd)
@@ -37,7 +37,6 @@ Create a partition table
 $ sudo parted /dev/${YOUR_DEVICE} mktable gpt
 
 Create unencrypted partition with ext2 (no journaling feature) and start position 1 MiB (alignment)
- 
 [source,console]
 $ sudo parted -a optimal /dev/${YOUR_DEVICE} mkpart unencrypted_partition ext2 0% 33MiB
 
