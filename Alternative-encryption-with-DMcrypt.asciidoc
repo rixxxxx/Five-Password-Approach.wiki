@@ -78,7 +78,7 @@ Encrypt the file "mykeyfile" with your public key
 $ echo "keyserver hkps://keys.openpgp.org" >> ~/.gnnupg/gpg.conf
 $ gpg --auto-key-locate keyserver --locate-keys <YOUR E-MAIL ADDRESS>
 $ GPG_FINGERPRINT=`gpg -k | grep -B 1 "<YOUR E-MAIL ADDRESS>" | cut -d " " -f 7`
-$ sudo cat ~/myramfs/mykeyfile | gpg2 --expert --encrypt --armor -r $GPG_FINGERPRINT -r <ANOTHER PUB-KEY FINGERPRINT> -o ~/mykeyfile.gpg2 -
+$ sudo cat ~/myramfs/mykeyfile | gpg2 --expert --encrypt --armor -r $GPG_FINGERPRINT -r <ANOTHER PUB-KEY FINGERPRINT> -o ~/myramfs/mykeyfile.gpg2 -
 
 Type `y`
 
