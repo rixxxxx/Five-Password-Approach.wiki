@@ -2,7 +2,7 @@
 
 = Alternative encryption with DMcrypt
 Karlo Bartha <karlo.b@web.de>
-0.1, 2021-02-28, Asciidoctor 1.5 article template
+0.1, 2021-03-13, Asciidoctor 1.5 article template
 :toc:
 :icons: font
 :quick-uri: https://asciidoctor.org/docs/asciidoc-syntax-quick-reference/
@@ -57,10 +57,11 @@ $ sudo cryptsetup -v --cipher=aes-xts-plain64 \
 --key-size=512 --hash sha512 --verify-passphrase \
 --use-urandom luksFormat --type luks2 /dev/${YOUR_DEVICE}2
 
-Create a encrypted partition with keyfile in RAMfs (no digit prints on device)
+Create a encrypted partition with keyfile in RAMfs (no digit prints on SSD or HDD)
 [source,console]
 $ mkdir ~/myramfs
 $ sudo mount ramfs ~/myramfs/ -t ramfs
+& sudo chmod 700 myramfs && sudo chown "$(whoami)" ~/myramfs
 $ sudo dd bs=512 count=4 if=/dev/random of=~/myramfs/mykeyfile
 
 Create a gpg keypair, put your three sub keys on your nitrokey and upload it on keys.openpgp.org. You will find a lot manuals for this step. Two examples are listed below
@@ -77,17 +78,20 @@ Encrypt the file "mykeyfile" with your public key
 [source,console]
 $ echo "keyserver hkps://keys.openpgp.org" >> ~/.gnupg/gpg.conf
 $ gpg --auto-key-locate keyserver --locate-keys <YOUR E-MAIL ADDRESS>
-$ GPG_FINGERPRINT=`gpg -k | grep -B 1 "<YOUR E-MAIL ADDRESS>" | cut -d " " -f 7`
+$ GPG_FINGERPRINT=`gpg -k | grep -B 1 "<YOUR E-MAIL ADDRESS>" | cut -d " " -f 7` && echo $GPG_FINGERPRINT
 $ sudo cat ~/myramfs/mykeyfile | gpg2 --expert --encrypt --armor -r $GPG_FINGERPRINT -r <ANOTHER PUB-KEY FINGERPRINT> -o ~/myramfs/mykeyfile.gpg2 -
 
 Type `y`
-
 
 [source,console]
 $ sudo cryptsetup -v --type luks2 --cipher=aes-xts-plain64 \
 --key-size=512 --hash sha512 --iter-time 5000 --pbkdf argon2i \
 --sector-size 512 --use-urandom --verify-passphrase --type luks2 \
 luksFormat /dev/${YOUR_DEVICE}2 ~/myramfs/mykeyfile
+
+Type `YES`
+
+[source,console]
 $ DEVICE-HEADER sichern, verschlüsselt am xvdi1 ablegen und danach zerstören
 $ sudo rm ~/myramfs/mykeyfile && \
 sudo umount ~/myramfs && \
