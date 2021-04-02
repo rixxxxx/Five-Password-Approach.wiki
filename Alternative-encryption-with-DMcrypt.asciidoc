@@ -64,13 +64,16 @@ $ sudo mount ramfs ~/myramfs/ -t ramfs
 & sudo chmod 700 myramfs && sudo chown "$(whoami)" ~/myramfs
 $ sudo dd bs=512 count=4 if=/dev/random of=~/myramfs/mykeyfile
 
-Create a gpg keypair, put your three sub keys on your nitrokey and upload it on keys.openpgp.org. You will find a lot manuals for this step. Two examples are listed below
+Create a gpg keypair, put your three sub keys on your Nitrokey and upload it on keys.openpgp.org. You will find a lot manuals for this step. Three examples are listed below
 
 * Keys with RSA +
 https://blog.tinned-software.net/create-gnupg-key-with-sub-keys-to-sign-encrypt-authenticate/ (https://web.archive.org/web/20201105021540/https://blog.tinned-software.net/create-gnupg-key-with-sub-keys-to-sign-encrypt-authenticate/[Archive])
 
 * Keys with Elyptic Curves Cryptography +
 https://dokuwiki.nausch.org/doku.php/fedora:nitrokey:start#ed25519-schluessel_generieren (https://web.archive.org/web/20210228173846/https://dokuwiki.nausch.org/doku.php/fedora:nitrokey:start[Archive])
+
+* Using YubiKey as a SmartCard +
+https://github.com/drduh/YubiKey-Guide (https://web.archive.org/web/20210329174541/https://github.com/drduh/YubiKey-Guide[Archive])
 
 Don't forget to upload your public key on keys.openpgp.org.
 
