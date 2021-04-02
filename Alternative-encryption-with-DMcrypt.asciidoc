@@ -26,10 +26,10 @@ $ YOUR_DEVICE="DISKNAME"
 If your device already have a partition table, you will see with the command `print` following line with "Partition Table: xyz".
 [source,console]
 $ sudo parted /dev/${YOUR_DEVICE} print
-Model: Xen Virtual Block Device (xvd)
-Disk /dev/xvdi: 8002GB
-Sector size (logical/physical): 512B/4096B
-Partition Table: gpt
+  Model: Xen Virtual Block Device (xvd)
+  Disk /dev/xvdi: 8002GB
+  Sector size (logical/physical): 512B/4096B
+  Partition Table: gpt
 
 Create a partition table
 [source,console]
@@ -42,26 +42,26 @@ $ sudo parted -a optimal /dev/${YOUR_DEVICE} mkpart unencrypted_partition ext2 0
 Create partition for encryption without format
 [source,console]
 $ DEVICE_MAXSIZE=`sudo fdisk -l /dev/${YOUR_DEVICE} | grep "Disk /dev/${YOUR_DEVICE}" | cut -d' ' -f5` && \
-echo $DEVICE_MAXSIZE && \
-DEVICE_MAXSIZE=`expr ${DEVICE_MAXSIZE} - 1` && \
-echo $DEVICE_MAXSIZE
+  echo $DEVICE_MAXSIZE && \
+  DEVICE_MAXSIZE=`expr ${DEVICE_MAXSIZE} - 1` && \
+  echo $DEVICE_MAXSIZE
 $ sudo parted -a optimal /dev/${YOUR_DEVICE} mkpart encrypted_partition udf 34MiB ${DEVICE_MAXSIZE}Byte
 
 Type `yes`
 
 (thx, Eugen Mayer https://serverfault.com/a/870595)
 
-Create a encrypted partition with passphrase
+Create an encrypted partition with passphrase
 [source,console]
 $ sudo cryptsetup -v --cipher=aes-xts-plain64 \
---key-size=512 --hash sha512 --verify-passphrase \
---use-urandom luksFormat --type luks2 /dev/${YOUR_DEVICE}2
+  --key-size=512 --hash sha512 --verify-passphrase \
+  --use-urandom luksFormat --type luks2 /dev/${YOUR_DEVICE}2
 
 Create a encrypted partition with keyfile in RAMfs (no digit prints on SSD or HDD)
 [source,console]
 $ mkdir ~/myramfs
 $ sudo mount ramfs ~/myramfs/ -t ramfs
-& sudo chmod 700 myramfs && sudo chown "$(whoami)" ~/myramfs
+  & sudo chmod 700 myramfs && sudo chown "$(whoami)" ~/myramfs
 $ sudo dd bs=512 count=4 if=/dev/random of=~/myramfs/mykeyfile
 
 Create a gpg keypair, put your three sub keys on your Nitrokey and upload it on keys.openpgp.org. You will find a lot manuals for this step. Three examples are listed below
@@ -88,39 +88,43 @@ Type `y`
 
 [source,console]
 $ sudo cryptsetup -v --type luks2 --cipher=aes-xts-plain64 \
---key-size=512 --hash sha512 --iter-time 5000 --pbkdf argon2i \
---sector-size 512 --use-urandom --verify-passphrase --type luks2 \
-luksFormat /dev/${YOUR_DEVICE}2 ~/myramfs/mykeyfile
+  --key-size=512 --hash sha512 --iter-time 5000 --pbkdf argon2i \
+  --sector-size 512 --use-urandom --verify-passphrase --type luks2 \
+  luksFormat /dev/${YOUR_DEVICE}2 ~/myramfs/mykeyfile
 
 Type `YES`
 
 [source,console]
-$ DEVICE-HEADER sichern, verschlüsselt am xvdi1 ablegen und danach zerstören
+$ DEVICE-HEADER sichern, verschlüsselt am xvdi1 ablegen und danach zerstören ########### TODO ###################################
 $ sudo rm ~/myramfs/mykeyfile && \
-sudo umount ~/myramfs && \
-rmdir myramfs
+  sudo umount ~/myramfs && \
+  rmdir myramfs
 $ sudo mount /dev/${YOUR_DEVICE}1 /mnt && \
-sudo mv ~/mykeyfile.gpg2 /mnt && \
-sudo umount /mnt
+  sudo mv ~/mykeyfile.gpg2 /mnt && \
+  sudo umount /mnt
 
 
 Open encrypted partition and format it in ext2
 [source,console]
 $ sudo mount /dev/${YOUR_DEVICE}1 /mnt
-
-$ cat /mnt/keyfile.gpg | gpg2 -v --expert --decrypt --armor -o /mnt/keyfile
-$ cat /mnt/header.gpg | gpg2 -v --expert --decrypt --armor -o /mnt/header
-$ sudo cryptsetup --key-file=/mnt/keyfile open --header /mnt/header /dev/sdb2 ext-device
-$ rm /mnt/keyfile
-$ rm /mnt/header
-$ sudo mkdir /media/ext
-$ sudo mount /dev/mapper/ext-device /media/ext
+$ mkdir ~/myramfs
+$ sudo mount ramfs ~/myramfs/ -t ramfs
+  & sudo chmod 700 myramfs && sudo chown "$(whoami)" ~/myramfs
+$ cat /mnt/keyfile.gpg | gpg2 -v --expert --decrypt --armor -o ~/myramfs/keyfile
+$ cat /mnt/header.gpg | gpg2 -v --expert --decrypt --armor -o ~/myramfs/header
+$ sudo cryptsetup --key-file=~/myramfs/keyfile open --header ~/myramfs/header /dev/${YOUR_DEVICE}2 ENCRYPT_PARTITION
+$ sudo mkfs -t ext2 /dev/mapper/ENCRYPT_PARTITION
+$ sudo cryptsetup close ENCRYPT_PARTITION
+$ sudo umount /mnt
+$ rm ~/myramfs/keyfile
+$ rm ~/myramfs/header
+$ sudo umount ~/myramfs && \
+  rmdir ~/myramfs
 
 $ DEVICE-HEADER wiederherstelle: HEADER-file entschlüsseln, nach xvdi2-Header speichern
 $ gpg2 --expert --decrypt /mnt/mykeyfile.gpg2 2>/dev/null | sudo cryptsetup --cipher=aes-xts-plain64 --offset=0 --key-file=- --key-size=512 open --type=plain /dev/${YOUR_DEVICE}2 ENCRYPT_PARTITION
 $ sudo mkfs -t ext2 /dev/mapper/ENCRYPT_PARTITION
 $ sudo cryptsetup close ENCRYPT_PARTITION
-$ sudo umount /mnt
 
 (thx to source authors: https://resources.infosecinstitute.com/topic/luks-formatting-the-partition/ and
                         https://wiki.archlinux.org/index.php/dm-crypt/Device_encryption)
