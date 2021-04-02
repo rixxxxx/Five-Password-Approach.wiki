@@ -47,7 +47,7 @@ $ DEVICE_MAXSIZE=`sudo fdisk -l /dev/${YOUR_DEVICE} | grep "Disk /dev/${YOUR_DEV
   echo $DEVICE_MAXSIZE
 $ sudo parted -a optimal /dev/${YOUR_DEVICE} mkpart encrypted_partition udf 34MiB ${DEVICE_MAXSIZE}Byte
 
-Type `yes`
+Type `yes` (in upper case) and wait some minutes.
 
 (thx, Eugen Mayer https://serverfault.com/a/870595)
 
