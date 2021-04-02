@@ -2,7 +2,7 @@
 
 = Alternative encryption with DMcrypt
 Karlo Bartha <karlo.b@web.de>
-0.1, 2021-03-13, Asciidoctor 1.5 article template
+0.2, 2021-04-02, Asciidoctor 1.5 article template
 :toc:
 :icons: font
 :quick-uri: https://asciidoctor.org/docs/asciidoc-syntax-quick-reference/
@@ -107,6 +107,15 @@ sudo umount /mnt
 Open encrypted partition and format it in ext2
 [source,console]
 $ sudo mount /dev/${YOUR_DEVICE}1 /mnt
+
+$ cat /mnt/keyfile.gpg | gpg2 -v --expert --decrypt --armor -o /mnt/keyfile
+$ cat /mnt/header.gpg | gpg2 -v --expert --decrypt --armor -o /mnt/header
+$ sudo cryptsetup --key-file=/mnt/keyfile open --header /mnt/header /dev/sdb2 ext-device
+$ rm /mnt/keyfile
+$ rm /mnt/header
+$ sudo mkdir /media/ext
+$ sudo mount /dev/mapper/ext-device /media/ext
+
 $ DEVICE-HEADER wiederherstelle: HEADER-file entschlüsseln, nach xvdi2-Header speichern
 $ gpg2 --expert --decrypt /mnt/mykeyfile.gpg2 2>/dev/null | sudo cryptsetup --cipher=aes-xts-plain64 --offset=0 --key-file=- --key-size=512 open --type=plain /dev/${YOUR_DEVICE}2 ENCRYPT_PARTITION
 $ sudo mkfs -t ext2 /dev/mapper/ENCRYPT_PARTITION
