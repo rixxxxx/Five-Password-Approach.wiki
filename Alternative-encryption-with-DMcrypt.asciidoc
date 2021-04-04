@@ -48,13 +48,15 @@ $ DEVICE_MAXSIZE=`sudo fdisk -l /dev/${YOUR_DEVICE} | grep "Disk /dev/${YOUR_DEV
   DEVICE_MAXSIZE=`expr ${DEVICE_MAXSIZE} - 1` && \
   echo $DEVICE_MAXSIZE
 $ sudo parted -a optimal /dev/${YOUR_DEVICE} mkpart encrypted_partition 34MiB ${DEVICE_MAXSIZE}Byte
-$ sudo mount -a
 
 Type `yes` and wait some minutes.
 
-(thx to https://serverfault.com/a/870595 for calculation stuff and https://chrisschuld.com/2007/08/reload-fstab-etcfstab/ fstab update command)
+[source,console]
+$ sudo mount -a
 
-Now, you have (more than) two possibilities. A) or B).
+(thx to https://serverfault.com/a/870595 for calculation stuff and https://chrisschuld.com/2007/08/reload-fstab-etcfstab/ for fstab update command)
+
+Now, you have (maybe more than) two possibilities. A) or B).
 
 A) Create an encrypted partition with passphrase
 [source,console]
@@ -99,17 +101,42 @@ $ sudo cryptsetup -v --type luks2 --cipher=aes-xts-plain64 \
 
 Type `YES` in upper cases and wait for minutes.
 
-[source,console]
-$ DEVICE-HEADER sichern, verschlüsselt am xvdi1 ablegen und danach zerstören ########### TODO ###################################
-$ sudo rm ~/myramfs/mykeyfile && \
-  sudo umount ~/myramfs && \
-  rmdir myramfs
-$ sudo mount /dev/${YOUR_DEVICE}1 /mnt && \
-  sudo mv ~/mykeyfile.gpg2 /mnt && \
-  sudo umount /mnt
+Save the header file of your encrypted partition, encrypt it and wipe it with random bytes
 
+[source,console]
+$ sudo dd bs=512 count=32768 if=/dev/${YOUR_DEVICE}2 of=~/myramfs/myheaderfile
+$ sudo cat ~/myramfs/myheaderfile | gpg2 --expert --encrypt --armor -r $GPG_FINGERPRINT -r <ANOTHER PUB-KEY FINGERPRINT> -o ~/myramfs/myheaderfile.gpg2 -
+$ sudo dd bs=512 count=32768 if=/dev/urandom of=/dev/${YOUR_DEVICE}2
+
+Save your encrypted key file and header file on your unencrypted partition
+
+[source,console]
+$ sudo mount /dev/${YOUR_DEVICE}1 /mnt
+$ sudo cp ~/myramfs/*.gpg2 /mnt/
+$ sudo umount /mnt
 
 Open encrypted partition and format it in ext2
+
+[source,console]
+$ sudo cryptsetup --key-file=~/myramfs/mykeyfile open --header ~/myramfs/myheaderfile /dev/${YOUR_DEVICE}2 ENCRYPT_PARTITION
+$ sudo mkfs -t ext2 /dev/mapper/ENCRYPT_PARTITION
+$ sudo cryptsetup close ENCRYPT_PARTITION
+
+Remove all files from RAM and remove the RAMfs and temporary folder "myramfs"
+
+[source,console]
+$ sudo rm ~/myramfs/mykeyfile && \
+  sudo rm ~/myramfs/myheaderfile && \
+  sudo umount ~/myramfs && \
+  rmdir myramfs
+
+Now, your device is ready. The next chapter explains how to open the encrypted partition.
+
+Create RAMfs, mount unencrypted partition for decrypting the keyfile and headerfile and save these files in RAMfs
+[source,console]
+
+
+Open encrypted partition
 [source,console]
 $ sudo mount /dev/${YOUR_DEVICE}1 /mnt
 $ mkdir ~/myramfs
