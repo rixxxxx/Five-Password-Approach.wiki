@@ -2,7 +2,7 @@
 
 = Alternative encryption with DMcrypt
 Karlo Bartha <karlo.b@web.de>
-0.2, 2021-04-02, Asciidoctor 1.5 article template
+0.2, 2021-04-04, Asciidoctor 1.5 article template
 :toc:
 :icons: font
 :quick-uri: https://asciidoctor.org/docs/asciidoc-syntax-quick-reference/
@@ -34,10 +34,12 @@ $ sudo parted /dev/${YOUR_DEVICE} print
 Create a partition table
 [source,console]
 $ sudo parted /dev/${YOUR_DEVICE} mktable gpt
+$ sudo mount -a
 
 Create unencrypted partition with ext2 (no journaling feature) and start position 1 MiB (alignment)
 [source,console]
 $ sudo parted -a optimal /dev/${YOUR_DEVICE} mkpart unencrypted_partition ext2 0% 33MiB
+$ sudo mount -a
 
 Create partition for encryption without format
 [source,console]
@@ -45,23 +47,26 @@ $ DEVICE_MAXSIZE=`sudo fdisk -l /dev/${YOUR_DEVICE} | grep "Disk /dev/${YOUR_DEV
   echo $DEVICE_MAXSIZE && \
   DEVICE_MAXSIZE=`expr ${DEVICE_MAXSIZE} - 1` && \
   echo $DEVICE_MAXSIZE
-$ sudo parted -a optimal /dev/${YOUR_DEVICE} mkpart encrypted_partition udf 34MiB ${DEVICE_MAXSIZE}Byte
+$ sudo parted -a optimal /dev/${YOUR_DEVICE} mkpart encrypted_partition 34MiB ${DEVICE_MAXSIZE}Byte
+$ sudo mount -a
 
-Type `yes` (in upper case) and wait some minutes.
+Type `yes` and wait some minutes.
 
-(thx, Eugen Mayer https://serverfault.com/a/870595)
+(thx to https://serverfault.com/a/870595 for calculation stuff and https://chrisschuld.com/2007/08/reload-fstab-etcfstab/ fstab update command)
 
-Create an encrypted partition with passphrase
+Now, you have (more than) two possibilities. A) or B).
+
+A) Create an encrypted partition with passphrase
 [source,console]
 $ sudo cryptsetup -v --cipher=aes-xts-plain64 \
   --key-size=512 --hash sha512 --verify-passphrase \
   --use-urandom luksFormat --type luks2 /dev/${YOUR_DEVICE}2
 
-Create a encrypted partition with keyfile in RAMfs (no digit prints on SSD or HDD)
+B) Create a encrypted partition with keyfile in RAMfs (no digit prints on SSD or HDD)
 [source,console]
 $ mkdir ~/myramfs
-$ sudo mount ramfs ~/myramfs/ -t ramfs
-  & sudo chmod 700 myramfs && sudo chown "$(whoami)" ~/myramfs
+$ sudo mount ramfs ~/myramfs/ -t ramfs && \
+  sudo chmod 700 myramfs && sudo chown "$(whoami)" ~/myramfs
 $ sudo dd bs=512 count=4 if=/dev/random of=~/myramfs/mykeyfile
 
 Create a gpg keypair, put your three sub keys on your Nitrokey and upload it on keys.openpgp.org. You will find a lot manuals for this step. Three examples are listed below
@@ -77,7 +82,7 @@ https://github.com/drduh/YubiKey-Guide (https://web.archive.org/web/202103291745
 
 Don't forget to upload your public key on keys.openpgp.org.
 
-Encrypt the file "mykeyfile" with your public key
+conti. B) Encrypt the file "mykeyfile" with your public key
 [source,console]
 $ echo "keyserver hkps://keys.openpgp.org" >> ~/.gnupg/gpg.conf
 $ gpg --auto-key-locate keyserver --locate-keys <YOUR E-MAIL ADDRESS>
@@ -92,7 +97,7 @@ $ sudo cryptsetup -v --type luks2 --cipher=aes-xts-plain64 \
   --sector-size 512 --use-urandom --verify-passphrase --type luks2 \
   luksFormat /dev/${YOUR_DEVICE}2 ~/myramfs/mykeyfile
 
-Type `YES`
+Type `YES` in upper cases and wait for minutes.
 
 [source,console]
 $ DEVICE-HEADER sichern, verschlüsselt am xvdi1 ablegen und danach zerstören ########### TODO ###################################
