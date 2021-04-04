@@ -17,7 +17,7 @@ Install needed packages
 [source,console]
 $ sudo apt install cryptsetup parted gnupg2
 
-Create two partitions. First partition for your key material and second partition for your encrypted data.
+Create two partitions. First partition for saving your key material and second partition for your encrypted data.
 You can add your device name in a local variable and look in `lsblk` (see column type "disk").
 [source,console]
 $ lsblk
@@ -39,6 +39,7 @@ $ sudo mount -a
 Create unencrypted partition with ext2 (no journaling feature) and start position 1 MiB (alignment)
 [source,console]
 $ sudo parted -a optimal /dev/${YOUR_DEVICE} mkpart unencrypted_partition ext2 0% 33MiB
+$ sudo mkfs -t ext2 /dev/${YOUR_DEVICE}1
 $ sudo mount -a
 
 Create partition for encryption without format
@@ -101,24 +102,24 @@ $ sudo cryptsetup -v --type luks2 --cipher=aes-xts-plain64 \
 
 Type `YES` in upper cases and wait for minutes.
 
-Save the header file of your encrypted partition, encrypt it and wipe it with random bytes
+Save the header file(Device-Header data size 16MiB) of your encrypted partition, encrypt it and wipe it with random bytes
 
 [source,console]
 $ sudo dd bs=512 count=32768 if=/dev/${YOUR_DEVICE}2 of=~/myramfs/myheaderfile
 $ sudo cat ~/myramfs/myheaderfile | gpg2 --expert --encrypt --armor -r $GPG_FINGERPRINT -r <ANOTHER PUB-KEY FINGERPRINT> -o ~/myramfs/myheaderfile.gpg2 -
 $ sudo dd bs=512 count=32768 if=/dev/urandom of=/dev/${YOUR_DEVICE}2
 
-Save your encrypted key file and header file on your unencrypted partition
+Create a Save your encrypted key file and header file on your unencrypted partition
 
 [source,console]
 $ sudo mount /dev/${YOUR_DEVICE}1 /mnt
 $ sudo cp ~/myramfs/*.gpg2 /mnt/
 $ sudo umount /mnt
 
-Open encrypted partition and format it in ext2
+Open encrypted partition and format it in ext2- This takes some time.
 
 [source,console]
-$ sudo cryptsetup --key-file=~/myramfs/mykeyfile open --header ~/myramfs/myheaderfile /dev/${YOUR_DEVICE}2 ENCRYPT_PARTITION
+$ sudo cryptsetup --key-file=/home/$(whoami)/myramfs/mykeyfile open --header ~/myramfs/myheaderfile /dev/${YOUR_DEVICE}2 ENCRYPT_PARTITION
 $ sudo mkfs -t ext2 /dev/mapper/ENCRYPT_PARTITION
 $ sudo cryptsetup close ENCRYPT_PARTITION
 
@@ -134,35 +135,25 @@ Now, your device is ready. The next chapter explains how to open the encrypted p
 
 Create RAMfs, mount unencrypted partition for decrypting the keyfile and headerfile and save these files in RAMfs
 [source,console]
-
+$ sudo mount /dev/${YOUR_DEVICE}1 /mnt
+$ mkdir ~/myramfs
+$ sudo mount ramfs ~/myramfs/ -t ramfs && \
+  sudo chmod 700 myramfs && sudo chown "$(whoami)" ~/myramfs
+$ cat /mnt/mykeyfile.gpg2 | gpg2 -v --expert --decrypt --armor -o ~/myramfs/mykeyfile
+$ cat /mnt/myheaderfile.gpg2 | gpg2 -v --expert --decrypt --armor -o ~/myramfs/myheaderfile
 
 Open encrypted partition
 [source,console]
-$ sudo mount /dev/${YOUR_DEVICE}1 /mnt
-$ mkdir ~/myramfs
-$ sudo mount ramfs ~/myramfs/ -t ramfs
-  & sudo chmod 700 myramfs && sudo chown "$(whoami)" ~/myramfs
-$ cat /mnt/keyfile.gpg | gpg2 -v --expert --decrypt --armor -o ~/myramfs/keyfile
-$ cat /mnt/header.gpg | gpg2 -v --expert --decrypt --armor -o ~/myramfs/header
-$ sudo cryptsetup --key-file=~/myramfs/keyfile open --header ~/myramfs/header /dev/${YOUR_DEVICE}2 ENCRYPT_PARTITION
-$ sudo mkfs -t ext2 /dev/mapper/ENCRYPT_PARTITION
-$ sudo cryptsetup close ENCRYPT_PARTITION
+$ sudo cryptsetup --key-file=/home/$(whoami)/myramfs/mykeyfile open \
+  --header ~/myramfs/myheaderfile /dev/${YOUR_DEVICE}2 ENCRYPT_PARTITION && \
+  sudo rm ~/myramfs/*
+$ sudo mount /dev/mapper/ENCRYPT_PARTITION /media/
 $ sudo umount /mnt
-$ rm ~/myramfs/keyfile
-$ rm ~/myramfs/header
 $ sudo umount ~/myramfs && \
   rmdir ~/myramfs
 
-$ DEVICE-HEADER wiederherstelle: HEADER-file entschlüsseln, nach xvdi2-Header speichern
-$ gpg2 --expert --decrypt /mnt/mykeyfile.gpg2 2>/dev/null | sudo cryptsetup --cipher=aes-xts-plain64 --offset=0 --key-file=- --key-size=512 open --type=plain /dev/${YOUR_DEVICE}2 ENCRYPT_PARTITION
-$ sudo mkfs -t ext2 /dev/mapper/ENCRYPT_PARTITION
-$ sudo cryptsetup close ENCRYPT_PARTITION
-
 (thx to source authors: https://resources.infosecinstitute.com/topic/luks-formatting-the-partition/ and
                         https://wiki.archlinux.org/index.php/dm-crypt/Device_encryption)
-
-Device-Header data size
-dd bs=512 count=32768
 
 === Disable Write Caching
 
