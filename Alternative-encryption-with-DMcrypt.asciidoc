@@ -89,7 +89,7 @@ conti. B) Encrypt the file "mykeyfile" with your public key
 [source,console]
 $ echo "keyserver hkps://keys.openpgp.org" >> ~/.gnupg/gpg.conf
 $ gpg --auto-key-locate keyserver --locate-keys <YOUR E-MAIL ADDRESS>
-$ GPG_FINGERPRINT=`gpg -k | grep -B 1 "<YOUR E-MAIL ADDRESS>" | cut -d " " -f 7` && echo $GPG_FINGERPRINT
+$ GPG_FINGERPRINT=`gpg --fingerprint <YOUR E-MAIL ADDRESS> | head -n 1 - | awk '{print $2}' | cut -f2 -d"/"` && echo $GPG_FINGERPRINT
 $ sudo cat ~/myramfs/mykeyfile | gpg2 --expert --encrypt --armor -r $GPG_FINGERPRINT -r <ANOTHER PUB-KEY FINGERPRINT> -o ~/myramfs/mykeyfile.gpg2 -
 
 Type `y`
